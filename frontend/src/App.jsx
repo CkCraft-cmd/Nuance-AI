@@ -10,6 +10,7 @@ import {
   useSavedArticles,
 } from "./hooks/useNews";
 import { toggleSaveArticle, trackArticleRead, updateProfile } from "./services/api";
+import Dashboard from "./components/Dashboard";
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const CATEGORIES = ["All","AI","Geopolitics","Climate","Tech","Health","Economy","Science"];
@@ -72,9 +73,10 @@ function NewsCard({ article, onOpen, onSave }) {
       <h3 style={{ fontSize: "20px", fontWeight: "600", color: "#f8fafc", lineHeight: "1.3", marginBottom: "10px", fontFamily: "'Outfit', sans-serif" }}>
         {article.headline}
       </h3>
-      <p style={{ fontSize: "14px", color: "#94a3b8", lineHeight: "1.6", marginBottom: "16px", fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: "300" }}>
-        {article.summary}
-      </p>
+      <div 
+        style={{ fontSize: "14px", color: "#94a3b8", lineHeight: "1.6", marginBottom: "16px", fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: "300", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", textOverflow: "ellipsis" }}
+        dangerouslySetInnerHTML={{ __html: article.summary }}
+      />
       <span style={{ fontSize: "11px", color: "#475569", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.5px" }}>{article.source}</span>
     </div>
   );
@@ -509,9 +511,10 @@ function ArticleDetail({ article, onClose, onSave }) {
 
         {activeTab === "article" && (
           <div style={{ padding: "10px 0", animation: "fadeInUp 0.4s ease forwards" }}>
-            <p style={{ fontSize: "17px", color: "#e2e8f0", lineHeight: "1.8", whiteSpace: "pre-wrap", fontFamily: "'Outfit', sans-serif" }}>
-              {article.content || article.summary || "Full content unavailable."}
-            </p>
+            <div 
+              style={{ fontSize: "17px", color: "#e2e8f0", lineHeight: "1.8", whiteSpace: "pre-wrap", fontFamily: "'Outfit', sans-serif", paddingBottom: "10px" }}
+              dangerouslySetInnerHTML={{ __html: article.content || article.summary || "Full content unavailable." }}
+            />
             {article.url && (
               <div style={{ marginTop: "40px", paddingTop: "24px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
                 <a href={article.url} target="_blank" rel="noreferrer" style={{ color: article.accentColor || "#e2e8f0", fontSize: "12px", textDecoration: "none", textTransform: "uppercase", letterSpacing: "1px", fontWeight: "700" }}>
@@ -1018,56 +1021,8 @@ function ProfileView() {
   }
 
   return (
-    <div style={{ padding: "20px", overflowY: "auto", height: "100%", paddingBottom: "100px" }}>
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button onClick={() => setEditing(true)} style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "20px", cursor: "pointer", padding: "4px" }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width: 20, height: 20}}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
-      </div>
-
-      <div style={{ textAlign: "center", padding: "0 0 24px" }}>
-        <div style={{ width: "80px", height: "80px", background: "linear-gradient(135deg, #fcd34d, #f59e0b)", borderRadius: "50%", margin: "0 auto 16px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "32px", color: "#000", fontWeight: "800", fontFamily: "'Outfit', sans-serif" }}>
-          {user.name?.charAt(0).toUpperCase() || "U"}
-        </div>
-        <h2 style={{ fontSize: "22px", fontWeight: "700", color: "#f8fafc", marginBottom: "4px", fontFamily: "'Outfit', sans-serif" }}>{user.name}</h2>
-        <p style={{ fontSize: "13px", color: "#94a3b8", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{user.email || user.phone || "Reader"}</p>
-      </div>
-      
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "32px" }}>
-        <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "16px", padding: "16px", textAlign: "center" }}>
-          <div style={{ fontSize: "28px", fontWeight: "700", color: "#fcd34d", marginBottom: "4px", fontFamily: "'Outfit', sans-serif" }}>{totalRead}</div>
-          <div style={{ fontSize: "10px", color: "#64748b", textTransform: "uppercase", letterSpacing: "1px", fontWeight: "700" }}>Articles Read</div>
-        </div>
-        <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "16px", padding: "16px", textAlign: "center" }}>
-          <div style={{ fontSize: "28px", fontWeight: "700", color: "#fcd34d", marginBottom: "4px", fontFamily: "'Outfit', sans-serif" }}>{user.topicsFollowing?.length || "All"}</div>
-          <div style={{ fontSize: "10px", color: "#64748b", textTransform: "uppercase", letterSpacing: "1px", fontWeight: "700" }}>Followed</div>
-        </div>
-      </div>
-
-      <div style={{ marginBottom: "32px" }}>
-        <h3 style={{ fontSize: "14px", fontWeight: "700", color: "#f8fafc", marginBottom: "16px", fontFamily: "'Outfit', sans-serif", letterSpacing: "0.5px" }}>Reading Habits</h3>
-        {statsEntries.length === 0 ? (
-          <p style={{ fontSize: "13px", color: "#64748b", fontStyle: "italic", textAlign: "center", padding: "20px 0" }}>Read some articles to see your stats here.</p>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {statsEntries.map(([cat, count]) => (
-              <div key={cat}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#cbd5e1", marginBottom: "6px", fontWeight: "600", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-                  <span>{cat}</span>
-                  <span>{count}</span>
-                </div>
-                <div style={{ width: "100%", height: "6px", background: "rgba(255,255,255,0.05)", borderRadius: "3px", overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${(count / maxStat) * 100}%`, background: "linear-gradient(90deg, #fcd34d, #fbbf24)", borderRadius: "3px", transition: "width 1s ease-out" }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <button onClick={logout} style={{ width: "100%", padding: "14px", background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.2)", borderRadius: "14px", color: "#f87171", cursor: "pointer", fontWeight: "700", fontSize: "14px", marginTop: "20px" }}>
-        Log Out
-      </button>
+    <div style={{ height: "100%", overflowY: "auto", paddingBottom: "100px" }}>
+      <Dashboard user={user} onLogout={logout} onEditProfile={() => setEditing(true)} />
     </div>
   );
 }

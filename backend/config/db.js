@@ -13,14 +13,26 @@ const CATEGORY_COLORS = {
 };
 
 async function connectDB() {
+  const uri = process.env.MONGODB_URI || "mongodb://localhost:27017/ainews";
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/ainews", {
+    const conn = await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 5000,
     });
     console.log(`✅ MongoDB connected: ${conn.connection.host}`);
   } catch (err) {
-    console.error("❌ MongoDB connection failed:", err.message);
-    console.warn("⚠️  Running without database – saves/cache disabled");
+    console.warn("⚠️  Local/remote MongoDB unavailable, starting in-memory MongoDB...");
+    try {
+      const { MongoMemoryServer } = require("mongodb-memory-server");
+      const mongod = await MongoMemoryServer.create();
+      const memUri = mongod.getUri();
+      const conn = await mongoose.connect(memUri);
+      console.log(`✅ In-memory MongoDB connected: ${conn.connection.host}`);
+      console.log("⚠️  Data will be lost when the server stops (dev mode only).");
+    } catch (memErr) {
+      console.error("❌ MongoDB connection failed:", err.message);
+      console.error("❌ In-memory MongoDB also failed:", memErr.message);
+      console.warn("⚠️  Running without database – saves/cache/auth disabled");
+    }
   }
 }
 
